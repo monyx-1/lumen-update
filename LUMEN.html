@@ -5,7 +5,7 @@ rgba=c=>{k.fillStyle='#000';k.fillStyle=c;const v=k.fillStyle;if(v[0]==='#')retu
 G.addColorStop=function(o,c){const p=last.get(this),n=rgba(c);if(p&&o>p[0])for(let i=0;i<4;i++){const col='rgba('+n.map((v,j)=>{const m=p[1][j]+(v-p[1][j])*i/3;return j<3?Math.round(m):m})+')';add.call(this,p[0]+(o-p[0])*i/4,col);add.call(this,p[0]+(o-p[0])*(i+1)/4,col)}else add.call(this,o,c);last.set(this,[o,n])}})()</script>
 <meta charset="utf-8">
 <!-- نسخة اللعبة: زوّد الرقم ده كل ما ترفع تعديل على GitHub -->
-<meta name="lumen-version" content="16">
+<meta name="lumen-version" content="30">
 <script>
 /* لو فيه نسخة أحدث متحفظة على الجهاز، شغّلها بدل دي */
 (function(){
