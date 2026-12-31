@@ -21,7 +21,7 @@ const a=iw.get?iw.get.bind(window):()=>iw.value,b=ih.get?ih.get.bind(window):()=
 Object.defineProperty(window,'innerWidth',{configurable:true,get:()=>tall()?b():a()});
 Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>tall()?a():b()});})();</script>
 <!-- نسخة اللعبة: زود الرقم ده كل ما ترفع تعديل على GitHub -->
-<meta name="lumen-version" content="101">
+<meta name="lumen-version" content="102">
 <script>
 /* لو فيه نسخة أحدث متحفظة على الجهاز، شغلها بدل دي */
 (function(){
@@ -3936,11 +3936,26 @@ html{filter:saturate(1.3)}
  function t(ar,en){return document.documentElement.lang==='en'?en:ar}
  function ver(s){var m=s.match(/<meta name="lumen-version" content="(\d+)">/);return m?+m[1]:0}
  function show(h,p,ok){
-  cancelAnimationFrame(anim);title.textContent=h;msg.textContent=p;msg.hidden=false;bar.hidden=true;box.classList.remove('loading');go.hidden=!ok;no.hidden=false;
+  cancelAnimationFrame(anim);asked++;msg.classList.remove('news');title.textContent=h;msg.textContent=p;msg.hidden=false;bar.hidden=true;box.classList.remove('loading');go.hidden=!ok;no.hidden=false;
   go.textContent=t('حدث دلوقتي','Update now');no.textContent=ok?t('بعدين','Later'):t('تمام','OK');
   win.classList.add('show');
  }
- function offer(){show(t('تحديث جديد!','New update!'),t('تم إصدار تحديث جديد للعبة','A new version is available'),true)}
+ /* "إيه الجديد": بيتقرا من ملف whatsnew.txt، كل سطر فيه نقطة */
+ async function news(){
+  if(!REPO)return '';
+  var stop=new AbortController(),limit=setTimeout(function(){stop.abort()},8000);
+  try{
+   var r=await fetch('https://raw.githubusercontent.com/'+REPO+'/HEAD/whatsnew.txt?t='+Date.now(),{cache:'no-store',signal:stop.signal});
+   if(!r.ok)return '';
+   return (await r.text()).split('\n').map(function(l){return l.trim()}).filter(Boolean).map(function(l){return '• '+l}).join('\n');
+  }catch(e){return ''}finally{clearTimeout(limit)}
+ }
+ var asked=0;
+ function offer(){
+  show(t('تحديث جديد!','New update!'),t('تم إصدار تحديث جديد للعبة','A new version is available'),true);
+  var me=++asked;
+  if(found!=='apk')news().then(function(n){if(n&&me===asked&&!busy&&!go.hidden){msg.textContent=n;msg.classList.add('news')}});
+ }
  /* بيقرا أول الملف لحد ما يلاقي رقم النسخة، من غير ما يحمله كله */
  async function check(){
   var stop=new AbortController(),limit=setTimeout(function(){stop.abort()},10000);
@@ -4025,8 +4040,11 @@ html{filter:saturate(1.3)}
    if(!/<\/html>\s*$/i.test(html)||!(ver(html)>mine))throw 0;
    if(web)await fetch(url,{cache:'reload'});
    else localStorage.removeItem('lumen-update'),localStorage.setItem('lumen-update',JSON.stringify({v:ver(html),html:html}));
-   progress(100);await full;title.textContent=t('تم التحديث!','Updated!');
-   setTimeout(function(){location.reload()},900);
+   progress(100);await full;
+   /* في التطبيق: اللعبة تقفل، ولما اللاعب يفتحها تاني تلاقي النسخة الجديدة */
+   var quit=window.Android&&window.Android.exit;
+   title.textContent=quit?t('تم التحديث! افتح اللعبة تاني','Updated! Open the game again'):t('تم التحديث!','Updated!');
+   setTimeout(function(){if(quit)window.Android.exit();else location.reload()},quit?2500:900);
   }catch(e){
    busy=false;
    show(t('التحديث فشل','Update failed'),t('اتأكد من النت وجرب تاني','Check your connection and try again'),true);
@@ -4044,6 +4062,21 @@ html{filter:saturate(1.3)}
  /* تفضل تسأل: كل 3 دقايق، ولما ترجع للعبة، ولما النت يرجع */
  function again(){if(url&&!busy&&!document.hidden)check()}
  setInterval(again,180000);document.addEventListener('visibilitychange',again);addEventListener('online',again);
+ /* أول مرة تفتح بعد التحديث: تعرض الجديد مرة واحدة */
+ (function(){
+  var seen=0,u=null;
+  try{seen=+localStorage.getItem('lumen-seen');u=JSON.parse(localStorage.getItem('lumen-update'))}catch(e){}
+  function done(){try{localStorage.setItem('lumen-seen',mine)}catch(e){}}
+  if(seen>=mine)return;
+  if(!seen&&!(u&&u.v===mine))return done();
+  news().then(function(n){
+   if(!n)return;
+   var wait=setInterval(function(){
+    if(busy||win.classList.contains('show')||!document.querySelector('div.on.home'))return;
+    clearInterval(wait);show(t('إيه الجديد؟',"What's new?"),n,false);msg.classList.add('news');done();
+   },400);
+  });
+ })();
  /* أول ما اللعبة تفتح تدور، وتعرض الرسالة على الشاشة الرئيسية */
  if(url)check().then(function(){
   if(!found)return;
@@ -4288,5 +4321,7 @@ body:has(div.on.home) #upd{display:block}
 body #upd{width:116px!important}
 body #upd span{box-sizing:border-box!important;margin:0;gap:5px}
 body #updtx{white-space:normal;font-size:15px;line-height:1.05;text-align:center}</style>
+<style>#updwin.show{background:rgba(3,4,10,.93)!important}
+#updwin #updp.news{white-space:pre-line;direction:rtl;text-align:right;line-height:1.5;font-size:15px;max-height:calc(36 * var(--vh));overflow-y:auto;touch-action:pan-y;margin:8px 4px}</style>
 </body>
 </html>
