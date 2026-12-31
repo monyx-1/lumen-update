@@ -21,7 +21,7 @@ const a=iw.get?iw.get.bind(window):()=>iw.value,b=ih.get?ih.get.bind(window):()=
 Object.defineProperty(window,'innerWidth',{configurable:true,get:()=>tall()?b():a()});
 Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>tall()?a():b()});})();</script>
 <!-- نسخة اللعبة: زود الرقم ده كل ما ترفع تعديل على GitHub -->
-<meta name="lumen-version" content="100">
+<meta name="lumen-version" content="101">
 <script>
 /* لو فيه نسخة أحدث متحفظة على الجهاز، شغلها بدل دي */
 (function(){
@@ -3870,7 +3870,7 @@ html{filter:saturate(1.3)}
 <button id="upd" type="button" aria-label="تحديث اللعبة"><span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1h5v1h1v1h1V1h1v5H6V5h2V4H7V3H4v1H3v1H1V3h1V2h1zM1 6h5v1H4v1h1v1h3V8h1V7h2v2h-1v1H9v1H4v-1H3V9H2v2H1z"/></svg><b id="updtx"></b></span></button>
 <script>
 /* علامة الإشعار بتتحط على ركن الزر أيا كان عرضه */
-(function(){var b=document.getElementById('upd');new ResizeObserver(function(){if(b.offsetWidth)document.getElementById('upddot').style.left=(b.offsetLeft+b.offsetWidth-18)+'px'}).observe(b)})();
+
 /* نقطة الإشعار: سبرايت بكسل بنفس ستايل اللعبة، بتنط وتتفعص وتتمايل */
 (function(){var N=13,sp=document.createElement('canvas'),k=sp.getContext('2d'),cv=document.createElement('canvas'),g=cv.getContext('2d'),prev='';
  sp.width=sp.height=N;cv.width=cv.height=24;
@@ -3896,7 +3896,10 @@ html{filter:saturate(1.3)}
  }
  window.__badge=draw;
  var dot;
- function start(){dot=document.getElementById('upddot');dot.appendChild(cv);(function loop(now){if(!window.__freeze&&getComputedStyle(dot).display!=='none')draw(now/1000);requestAnimationFrame(loop)})(0)}
+ /* مركز الدايرة على ركن الزرار اللي فوق على اليمين، ويتحسب كل فريم */
+ function place(){var u=document.getElementById('upd');if(!u.offsetWidth)return;
+  dot.style.setProperty('left',(u.offsetLeft+u.offsetWidth-20)+'px','important');dot.style.setProperty('top',(u.offsetTop-18)+'px','important')}
+ function start(){dot=document.getElementById('upddot');dot.appendChild(cv);(function loop(now){place();if(!window.__freeze&&getComputedStyle(dot).display!=='none')draw(now/1000);requestAnimationFrame(loop)})(0)}
  addEventListener('DOMContentLoaded',start)})();
 </script>
 <i id="upddot" aria-hidden="true"></i>
@@ -3915,6 +3918,21 @@ html{filter:saturate(1.3)}
  var web=location.protocol.indexOf('http')===0,busy=false,found=0,later=false;
  var url=web?location.href.split(/[?#]/)[0]:REPO?'https://raw.githubusercontent.com/'+REPO+'/HEAD/'+FILE:'';
  var mine=+document.querySelector('meta[name="lumen-version"]').content;
+ /* تحديث التطبيق نفسه (الأيقونة): موجود بس في الـ APK الجديد */
+ var app=window.Android&&window.Android.appVersion?+window.Android.appVersion():0,apk=null,onApk=null;
+ async function checkApk(){
+  if(!app)return;
+  var stop=new AbortController(),limit=setTimeout(function(){stop.abort()},10000);
+  try{
+   var r=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{cache:'no-store',signal:stop.signal});
+   if(!r.ok)return;
+   var j=await r.json(),n=+((/^apk-(\d+)$/.exec(j.tag_name)||[])[1]||0),
+       a=(j.assets||[]).filter(function(x){return /\.apk$/.test(x.name)})[0];
+   apk=n>app&&a?a.browser_download_url:null;
+  }catch(e){}finally{clearTimeout(limit)}
+ }
+ /* الأندرويد بينادي دي وهو بينزّل */
+ window.__apk=function(s){if(onApk)onApk(s)};
  function t(ar,en){return document.documentElement.lang==='en'?en:ar}
  function ver(s){var m=s.match(/<meta name="lumen-version" content="(\d+)">/);return m?+m[1]:0}
  function show(h,p,ok){
@@ -3932,7 +3950,8 @@ html{filter:saturate(1.3)}
    var rd=r.body.getReader(),dec=new TextDecoder(),s='',v=0;
    while(!v&&s.length<20000){var c=await rd.read();if(c.done)break;s+=dec.decode(c.value,{stream:true});v=ver(s)}
    rd.cancel();
-   found=v>mine?v:0;btn.classList.toggle('new',!!found);
+   await checkApk();
+   found=v>mine?v:apk?'apk':0;btn.classList.toggle('new',!!found);
    return true;
   }catch(e){return false}finally{clearTimeout(limit)}
  }
@@ -3978,7 +3997,19 @@ html{filter:saturate(1.3)}
    if(end)return done();
    anim=requestAnimationFrame(frame)})()})
  }
+ function installApp(){
+  busy=true;show(t('جار التحديث','Updating'),'0%',false);bar.hidden=false;no.hidden=true;msg.hidden=true;box.classList.add('loading');
+  var part=0;loading(function(){return part});
+  onApk=function(s){
+   if(typeof s==='number'){part=s/100;bar.setAttribute('aria-valuenow',s);return}
+   busy=false;onApk=null;
+   if(s==='permission')show(t('محتاجين إذنك','Permission needed'),t('اسمح للعبة تثبّت التحديث، وارجع دوس حدّث تاني','Allow the game to install updates, then tap Update again'),true);
+   else show(t('التحديث فشل','Update failed'),t('جرب تاني','Try again'),true);
+  };
+  window.Android.installUpdate(apk);
+ }
  async function download(){
+  if(found==='apk')return installApp();
   busy=true;show(t('جار التحديث','Updating'),'0%',false);bar.hidden=false;no.hidden=true;msg.hidden=true;box.classList.add('loading');
   var stop=new AbortController(),limit;
   function alive(){clearTimeout(limit);limit=setTimeout(function(){stop.abort()},20000)}
@@ -3993,7 +4024,7 @@ html{filter:saturate(1.3)}
    html+=dec.decode();
    if(!/<\/html>\s*$/i.test(html)||!(ver(html)>mine))throw 0;
    if(web)await fetch(url,{cache:'reload'});
-   else localStorage.setItem('lumen-update',JSON.stringify({v:ver(html),html:html}));
+   else localStorage.removeItem('lumen-update'),localStorage.setItem('lumen-update',JSON.stringify({v:ver(html),html:html}));
    progress(100);await full;title.textContent=t('تم التحديث!','Updated!');
    setTimeout(function(){location.reload()},900);
   }catch(e){
@@ -4240,8 +4271,6 @@ addEventListener('click',e=>{if(moved&&e.target.closest&&e.target.closest('.deck
 (()=>{const go=()=>document.documentElement.classList.add('rdy');
  if(!document.fonts)return go();setTimeout(go,3000);
  Promise.all([600,800,900].map(w=>document.fonts.load(w+' 26px Handjet','انقر للبدء TAP TO START'))).then(go,go)})()</script>
-</body>
-</html>
 <style>
 /* every menu button is one long bar, like the info button */
 html body div.on.on.on.on section:is(.s-start,.s-pause,.s-over,.s-set){display:flex!important;flex-direction:column;justify-content:safe center;height:auto!important;max-height:96%;overflow-y:auto;padding-left:6px;padding-right:6px}
@@ -4253,3 +4282,11 @@ html body div.on.on.on.on section:is(.s-start,.s-pause,.s-over,.s-set) button:no
 html body div.on.on.on.on section.s-start>.logo{width:auto!important;height:calc(17 * var(--vh))!important;max-width:100%;object-fit:contain;align-self:center}
 html body div.on.on.on.on section.s-set>#demo{align-self:center}
 </style>
+<style>/* update button frame: an even border on all four sides, also while pressed */
+body #upd{box-sizing:border-box!important;display:none;padding:3px!important}
+body:has(div.on.home) #upd{display:block}
+body #upd{width:116px!important}
+body #upd span{box-sizing:border-box!important;margin:0;gap:5px}
+body #updtx{white-space:normal;font-size:15px;line-height:1.05;text-align:center}</style>
+</body>
+</html>
