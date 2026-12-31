@@ -21,7 +21,7 @@ const a=iw.get?iw.get.bind(window):()=>iw.value,b=ih.get?ih.get.bind(window):()=
 Object.defineProperty(window,'innerWidth',{configurable:true,get:()=>tall()?b():a()});
 Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>tall()?a():b()});})();</script>
 <!-- نسخة اللعبة: زود الرقم ده كل ما ترفع تعديل على GitHub -->
-<meta name="lumen-version" content="102">
+<meta name="lumen-version" content="103">
 <script>
 /* لو فيه نسخة أحدث متحفظة على الجهاز، شغلها بدل دي */
 (function(){
@@ -3612,6 +3612,8 @@ function warpFx(){const w=wp,t=w.t,i=w.i,q=w.q,ramp=RAMP[i],[dk,mid,lt,wh]=ramp,
  const amp=!set.shake?0:t<1.15?t*2.2:t<1.85?7*(1-(t-1.15)/.7):t<3.3?1.2:5*(1-(t-3.3)*3);
  if(amp>.4){const sx=Math.round(rnd(-amp,amp)/2)*2,sy=Math.round(rnd(-amp,amp)/2)*2;x.drawImage(c,sx,sy,W,H)}}
 const T_=()=>performance.now()/1000;
+/* a fall keeps about a hundred ledges alive below the screen: only the ones in view are painted */
+const inView=q=>q.y>-130&&q.y<H+(q.spring||q.dais?320:110);
 function draw(){
  x=lx;x.setTransform(.5,0,0,.5,0,0);x.imageSmoothingEnabled=false;lamps=[];lox=loy=0;
  const T=performance.now()/1000;
@@ -3622,7 +3624,7 @@ function draw(){
  if(banner>0&&st>0){const n1=lamps.length,main2=x;x=old[1];x.setTransform(.5,0,0,.5,0,0);bg(st-1,T);x=main2;x.save();x.globalAlpha=Math.min(1,banner);x.drawImage(old[0],0,0,W,H);x.restore();const f=Math.min(1,banner);lamps.forEach((l,i)=>l.a*=i<n1?1-f:f)}
  drawLurkers(st,T);
  if(!window.noShadow){x.shadowColor='rgba(0,0,0,.45)';x.shadowOffsetX=x.shadowOffsetY=4}
- for(const q of plats){if(q.brk&&T-q.brk>=(q.dais?0:LEDGE_BRK)){q.brk=0;shatter(q);shake=7}if(q.dead&&!q.brk)continue;if(q.life){lifeDraw(q,T);q.bump=(q.bump||0)*Math.pow(.78,FK);continue}if(q.warp){drawPad(q,T);q.bump=(q.bump||0)*Math.pow(.78,FK);continue}lamp(q.x+q.w/2,q.y+8,Math.min(60,q.w*.7),'190,205,235',.45);if(q.spring)HFX.fume(x,q.x+q.w/2,q.y+(q.dy||0),'#e0f7ff','#9cc6da',false,.85);const bob=Math.round(Math.sin(T*2.3+(q.ph??=Math.random()*6.28))*2.4)*2;const key=photo?-1:st;if(!q.img||q.st!==key){q.st=key;q.img=ledge(q)}q.dy=(q.bump||0)+bob;if(q.gem)q.dais=true;
+ for(const q of plats){if(q.brk&&T-q.brk>=(q.dais?0:LEDGE_BRK)){q.brk=0;shatter(q);shake=7}if(q.dead&&!q.brk)continue;if(!q.warp&&!q.life&&!inView(q))continue;if(q.life){lifeDraw(q,T);q.bump=(q.bump||0)*Math.pow(.78,FK);continue}if(q.warp){drawPad(q,T);q.bump=(q.bump||0)*Math.pow(.78,FK);continue}lamp(q.x+q.w/2,q.y+8,Math.min(60,q.w*.7),'190,205,235',.45);if(q.spring)HFX.fume(x,q.x+q.w/2,q.y+(q.dy||0),'#e0f7ff','#9cc6da',false,.85);const bob=Math.round(Math.sin(T*2.3+(q.ph??=Math.random()*6.28))*2.4)*2;const key=photo?-1:st;if(!q.img||q.st!==key){q.st=key;q.img=ledge(q)}q.dy=(q.bump||0)+bob;if(q.gem)q.dais=true;
    if(q.dais){const now=performance.now();if(!q.em&&state==='play'&&q.y>90&&Math.hypot(p.x-q.x-q.w/2,p.y-q.y+30)<240){q.em=now;eruptSfx()}}
    const u=q.em?(performance.now()-q.em)/1000:0,jit=q.em&&u<.16?((now=>now%2?2:-2)(Math.floor(u*50))):0;
    /* a slight tilt toward the side the ball lands on */
@@ -3647,10 +3649,10 @@ function draw(){
  dust=dust.filter(d=>(d.a-=.045*FK)>0);
  for(const d of dust){d.x+=d.vx/60*FK;d.y+=d.vy/60*FK;d.vx*=Math.pow(.9,FK);const n=d.a>.5?6:d.a>.25?4:2;R(d.x,d.y,n,n,`rgba(200,212,240,${d.a})`)}
  for(let i=0;i<30;i++){x.fillStyle='rgba(200,215,245,.25)';x.fillRect((i*97)%W+Math.sin(T+i)*8,(i*53+T*14+score*4)%H,2,2)}
- if(!photo&&!stage())for(const q of plats)if(!q.dead||q.brk)grass(q);
+ if(!photo&&!stage())for(const q of plats)if((!q.dead||q.brk)&&inView(q))grass(q);
   for(const q of plats)if(q.dais&&!q.dead&&q.em&&performance.now()-q.em>180){const X=q.x+q.w/2,sy=q.y+(q.dy||0);HFX.mist(x,X,sy,false);HFX.mist(x,X,sy,true)}
-  for(const q of plats)if(q.crack&&!q.dead)warn(q);
- for(const q of plats)if(q.spring&&!q.dead)pad(q);
+  for(const q of plats)if(q.crack&&!q.dead&&inView(q))warn(q);
+ for(const q of plats)if(q.spring&&!q.dead&&inView(q))pad(q);
  x.restore();lox=loy=0;x.shadowColor='transparent';x.shadowOffsetX=x.shadowOffsetY=0;
  fx=fx.filter(f=>(f.a-=.025*FK)>0);
  for(const f of fx){if(f.r){f.r+=2.2*FK;x.strokeStyle=`rgba(235,244,255,${Math.min(f.a,1)*.7})`;x.lineWidth=2;x.fillStyle=x.strokeStyle;for(let k=0;k<20;k++)x.fillRect(Math.round((f.x+Math.cos(k*.314)*f.r)/4)*4,Math.round((f.y+Math.sin(k*.314)*f.r*.4)/4)*4,4,4)}
