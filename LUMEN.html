@@ -19,7 +19,7 @@ const a=iw.get?iw.get.bind(window):()=>iw.value,b=ih.get?ih.get.bind(window):()=
 Object.defineProperty(window,'innerWidth',{configurable:true,get:()=>tall()?b():a()});
 Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>tall()?a():b()});})();</script>
 <!-- نسخة اللعبة: زود الرقم ده كل ما ترفع تعديل على GitHub -->
-<meta name="lumen-version" content="109">
+<meta name="lumen-version" content="110">
 <style>canvas,img{image-rendering:pixelated}</style>
 <script>
 /* لو فيه نسخة أحدث متحفظة على الجهاز، شغلها بدل دي */
@@ -283,7 +283,7 @@ html body .deck .lk~.nm{display:none}html body .deck .lk{padding-bottom:14px}htm
 div.on section .stnav button{pointer-events:auto;width:60px;margin:0!important;--f:#5b6170!important;--hi:#868d9e!important;--lo:#3a3f4b!important}</style>
 <style>
 /* no black plates behind things: they sit straight on the stone panel */
-html body div.on section.s-shop .top canvas.pv,html body div.on section.s-shop .top button:disabled,html body div.on section.s-shop .g button,html body div.on section.s-set>.vol,html body div.on section.s-set>button[data-a=shake],html body div.on section.s-set>button[data-a=perf],html body div.on section.s-set>button[data-a=en],html body div.on section.s-set>button[data-a=ctl]{background:none!important;box-shadow:none!important;filter:none!important}
+html body div.on section.s-shop .top canvas.pv,html body div.on section.s-shop .top button:disabled,html body div.on section.s-shop .g button,html body div.on section.s-set>.vol,html body div.on section.s-set>button[data-a=ctl]{background:none!important;box-shadow:none!important;filter:none!important}
 html body div.on section.s-shop .g button.sel{box-shadow:inset 0 0 0 2px #fff!important}
 html body .deck .nm{background:none}
 html body div.on section.s-shop >button.tintb{--f:#e4572e!important;--hi:#ff9270!important;--lo:#97301a!important;align-self:center;width:auto;min-width:65%;display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 8px;font-size:16px!important;line-height:20px!important}
@@ -4417,9 +4417,10 @@ html body div.on section.s-set>button:not([data-a=back]){white-space:nowrap}
 html body div.on section.s-set>button:not([data-a=back]) br{display:none}
 </style>
 <style>/* shake and language: two long buttons, one under the other, in colours no other button uses */
-html body div.on section.s-set>button[data-a=shake],html body div.on section.s-set>button[data-a=perf],html body div.on section.s-set>button[data-a=en]{grid-column:1/-1!important;width:100%;height:40px;min-height:0;margin:2px 0!important;padding:4px 10px}
-html body div.on section.s-set>button[data-a=perf],html body div.on section.s-set>button[data-a=shake]{--f:#4a54d6!important;--hi:#7d86f2!important;--lo:#2b328f!important;background:var(--f)!important}
-html body div.on section.s-set>button[data-a=en]{--f:#6e9b1f!important;--hi:#9ac83f!important;--lo:#47660f!important;background:var(--f)!important}
+html body div.on section.s-set>button[data-a=shake],html body div.on section.s-set>button[data-a=perf],html body div.on section.s-set>button[data-a=en]{grid-column:1/-1!important;width:100%;height:45px;min-height:0;margin:4px 0!important;padding:9px 14px;font-size:24px}
+html body div.on section.s-set>button[data-a=shake]{--f:#8c1038!important;--hi:#d0436c!important;--lo:#540820!important}
+html body div.on section.s-set>button[data-a=perf]{--f:#5cae00!important;--hi:#a6ec3a!important;--lo:#356600!important}
+html body div.on section.s-set>button[data-a=en]{--f:#1d1e28!important;--hi:#55586e!important;--lo:#08080d!important}
 html body div.on section.s-set>#demo{max-width:100px!important;margin-top:2px!important}
 html body div.on section.s-set>p{margin-top:2px!important}</style>
 <style>/* lists are dragged by our own code, which knows the screen is turned */
