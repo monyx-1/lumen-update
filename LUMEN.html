@@ -19,7 +19,7 @@ const a=iw.get?iw.get.bind(window):()=>iw.value,b=ih.get?ih.get.bind(window):()=
 Object.defineProperty(window,'innerWidth',{configurable:true,get:()=>tall()?b():a()});
 Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>tall()?a():b()});})();</script>
 <!-- نسخة اللعبة: زود الرقم ده كل ما ترفع تعديل على GitHub -->
-<meta name="lumen-version" content="107">
+<meta name="lumen-version" content="108">
 <style>canvas,img{image-rendering:pixelated}</style>
 <script>
 /* لو فيه نسخة أحدث متحفظة على الجهاز، شغلها بدل دي */
@@ -872,7 +872,9 @@ function land(q){hits.push({x:p.x,y:q.y-6,a:1});splat(q);
  if(q.v){tone(392,390,.6,'sine',.08);tone(587,585,.6,'sine',.05)}
  }
 /* a cracked ledge gives a moment to jump, then breaks once */
-function crumble(q){if(q.dead)return;q.dead=true;breakSfx(stage());shatter(q);shake=7}
+/* a light buzz of the phone; the screen shake setting turns it off too */
+function buzz(ms){if(set.shake&&navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}}
+function crumble(q){if(q.dead)return;q.dead=true;buzz(18);breakSfx(stage());shatter(q);shake=7}
 const ui=document.createElement('div');document.body.appendChild(ui);
 const NUMS={},numURL=t=>NUMS[t]||(pixNum(t,{pro:1,row:r=>SC[r]}),NUMS[t]=num.toDataURL());
 function pixelNums(){const w=document.createTreeWalker(ui,4),list=[];while(w.nextNode())if(/[0-9]/.test(w.currentNode.data)&&!/^(STYLE|SCRIPT|OPTION)$/.test(w.currentNode.parentNode.nodeName))list.push(w.currentNode);
@@ -1375,7 +1377,7 @@ function fight(dt){inv-=dt;cool-=dt;spawn-=dt;
  if(passed<3)spawn=Math.max(spawn,.6);
  if(spawn<=0&&!photo){spawn=Math.max(1.4-Math.min(score/9000,1)*.35,3.6-score/250);const m=lurker();if(m){foes.push(m);emergeSfx()}else spawn=.3}
  for(const e of foes){e.t+=dt;if(e.l){emerge(e,dt);continue}const d=charge(e,dt);wings(e,dt);
-  if(!e.dead&&d<26){if(p.vy>0&&p.y<e.y-6){kill(e);p.vy=-600}else if(inv<=0){comboReset();hp--;inv=1.6;e.dead=true;p.ouch=performance.now();{const dx=p.x-e.x,dy=p.y-e.y,l=Math.hypot(dx,dy)||1;p.kx=dx/l;p.ky=dy/l}p.pain=painN++%6;shake=10;fade(e);tone(180,50,.4,'square',.2)}}}
+  if(!e.dead&&d<26){if(p.vy>0&&p.y<e.y-6){kill(e);p.vy=-600}else if(inv<=0){comboReset();hp--;buzz(45);inv=1.6;e.dead=true;p.ouch=performance.now();{const dx=p.x-e.x,dy=p.y-e.y,l=Math.hypot(dx,dy)||1;p.kx=dx/l;p.ky=dy/l}p.pain=painN++%6;shake=10;fade(e);tone(180,50,.4,'square',.2)}}}
  foes=foes.filter(e=>!e.dead&&e.y<H+40)}
 const held={},pads=[-1,1].map(d=>{const b=document.createElement('button'),off=()=>{held[d]=0;b.classList.remove('down')};
  b.className='k';b.id=d<0?'kl':'kr';b.hidden=true;b.setAttribute('aria-label',d<0?'شمال':'يمين');
