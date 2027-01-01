@@ -19,7 +19,7 @@ const a=iw.get?iw.get.bind(window):()=>iw.value,b=ih.get?ih.get.bind(window):()=
 Object.defineProperty(window,'innerWidth',{configurable:true,get:()=>tall()?b():a()});
 Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>tall()?a():b()});})();</script>
 <!-- نسخة اللعبة: زود الرقم ده كل ما ترفع تعديل على GitHub -->
-<meta name="lumen-version" content="106">
+<meta name="lumen-version" content="107">
 <style>canvas,img{image-rendering:pixelated}</style>
 <script>
 /* لو فيه نسخة أحدث متحفظة على الجهاز، شغلها بدل دي */
@@ -4466,9 +4466,9 @@ body #updtx{white-space:normal;font-size:15px;line-height:1.05;text-align:center
 #updwin #updp.news{white-space:pre-line;direction:rtl;text-align:right;line-height:1.5;font-size:15px;max-height:calc(36 * var(--vh));overflow-y:auto;touch-action:pan-y;margin:8px 4px}</style>
 <style>
 #sbar{transition:opacity .25s;position:fixed;z-index:8;width:30px;display:none;touch-action:none;cursor:pointer}
-#sbar::before{content:'';position:absolute;top:0;bottom:0;left:7px;width:16px;background:#0d1019;box-shadow:inset 3px 0 0 #05070c,inset -3px 0 0 #2a3044,0 -3px 0 #05070c,0 3px 0 #05070c,-3px 0 0 #05070c,3px 0 0 #05070c}
-#sbar i{position:absolute;left:4px;width:22px;background:#7d8498;box-shadow:inset 3px 3px 0 #c3c9da,inset -3px -3px 0 #464c60,0 -3px 0 #05070c,0 3px 0 #05070c,-3px 0 0 #05070c,3px 0 0 #05070c}
-#sbar i::after{content:'';position:absolute;left:6px;right:6px;top:calc(50% - 7px);height:3px;background:#2c3244;box-shadow:0 6px 0 #2c3244,0 12px 0 #2c3244}
+#sbar::before{content:'';position:absolute;top:0;bottom:0;left:11px;width:8px;background:#0d1019;box-shadow:inset 3px 0 0 #05070c,inset -3px 0 0 #2a3044,0 -3px 0 #05070c,0 3px 0 #05070c,-3px 0 0 #05070c,3px 0 0 #05070c}
+#sbar i{position:absolute;left:9px;width:12px;background:#7d8498;box-shadow:inset 3px 3px 0 #c3c9da,inset -3px -3px 0 #464c60,0 -3px 0 #05070c,0 3px 0 #05070c,-3px 0 0 #05070c,3px 0 0 #05070c}
+#sbar i::after{content:'';position:absolute;left:3px;right:3px;top:calc(50% - 5px);height:2px;background:#2c3244;box-shadow:0 4px 0 #2c3244,0 8px 0 #2c3244}
 #sbar.held i{background:#4fbf55;box-shadow:inset 3px 3px 0 #a8f09a,inset -3px -3px 0 #1f6a33,0 -3px 0 #05070c,0 3px 0 #05070c,-3px 0 0 #05070c,3px 0 0 #05070c}
 </style>
 <script>
@@ -4486,9 +4486,9 @@ body #updtx{white-space:normal;font-size:15px;line-height:1.05;text-align:center
   if(key!==seen){seen=key;ready=now+250}
   else if(now<ready&&sec.getAnimations().some(a=>a.playState==='running'&&a.effect.getTiming().iterations!==Infinity))ready=now+250;
   bar.style.opacity=now<ready?0:1;bar.style.pointerEvents=now<ready?'none':'auto';
-  const b=box(el),W0=innerWidth,h=b.h-12,k=el.clientHeight/el.scrollHeight,t=Math.max(36,Math.round(h*k)),
+  const b=box(el),W0=innerWidth,h=Math.round(b.h*.64),k=el.clientHeight/el.scrollHeight,t=Math.max(26,Math.round(h*k)),
    u=Math.max(0,Math.min(1,el.scrollTop/(el.scrollHeight-el.clientHeight)));
-  bar.style.display='block';bar.style.left=Math.round(Math.min(W0-32,b.x+b.w-2))+'px';bar.style.top=Math.round(b.y+6)+'px';bar.style.height=Math.round(h)+'px';
+  bar.style.display='block';bar.style.left=Math.round(Math.min(W0-32,b.x+b.w-2))+'px';bar.style.top=Math.round(b.y+(b.h-h)/2)+'px';bar.style.height=Math.round(h)+'px';
   th.style.height=t+'px';th.style.top=Math.round((h-t)*u/3)*3+'px'}
  /* the list moves only by how far the finger moved, so pressing the bar never makes it jump */
  const move=e=>{const room=Math.max(1,bar.offsetHeight-th.offsetHeight),max=drag.el.scrollHeight-drag.el.clientHeight;drag.el.scrollTop=drag.at+(py(e)-drag.y)/room*max};
